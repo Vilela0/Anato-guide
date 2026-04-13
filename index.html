@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomia II – Roteiros Práticos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #151820; --surface2: #1c2030; --border: #252a3a;
+    --text: #e8eaf0; --muted: #6b7494;
+    --c1: #4fc3f7; --c2: #81c784; --c3: #aed6f1;
+    --c4: #ce93d8; --c5: #ffb74d; --c6: #ef9a9a; --atlas: #f9a825;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  header h1 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .global-progress { display: flex; align-items: center; gap: 12px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .global-bar { width: 160px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .global-bar-fill { height: 100%; background: linear-gradient(90deg, var(--c1), var(--c4)); border-radius: 2px; transition: width 0.4s ease; }
+  #reset-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px; padding: 5px 10px; border-radius: 4px; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; transition: all 0.2s; }
+  #reset-btn:hover { border-color: var(--muted); color: var(--text); }
+  .app-body { display: flex; flex: 1; overflow: hidden; }
+  nav { width: 220px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 0; }
+  nav::-webkit-scrollbar { width: 4px; } nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .nav-item { padding: 12px 18px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; }
+  .nav-item:hover { background: var(--surface2); }
+  .nav-item.active { background: var(--surface2); }
+  .nav-label { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .nav-sub { font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .nav-mini-bar { margin-top: 6px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+  .nav-mini-bar-fill { height: 100%; border-radius: 1px; transition: width 0.4s ease; }
+  .nav-pct { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 3px; text-align: right; }
+  main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+  main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .roteiro-panel { display: none; }
+  .roteiro-panel.active { display: block; }
+  .roteiro-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .roteiro-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.2; }
+  .roteiro-obs { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; max-width: 560px; }
+  .roteiro-stats { text-align: right; flex-shrink: 0; }
+  .roteiro-count { font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500; line-height: 1; }
+  .roteiro-count span { font-size: 13px; color: var(--muted); }
+  .roteiro-progress-bar { width: 120px; height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; margin-left: auto; }
+  .roteiro-progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+  .section { margin-bottom: 28px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; padding: 6px 10px; background: var(--surface2); border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+  .sec-badge { font-size: 9px; padding: 2px 6px; border-radius: 10px; background: var(--border); color: var(--muted); font-family: 'DM Mono', monospace; margin-left: auto; }
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 5px; cursor: pointer; transition: background 0.1s; }
+  .item:hover { background: var(--surface2); }
+  .item.checked { opacity: 0.45; }
+  .item.checked .item-text { text-decoration: line-through; }
+  .checkbox { width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--border); flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .checkbox svg { display: none; width: 10px; height: 10px; }
+  .item.checked .checkbox svg { display: block; }
+  .item-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .atlas-tag { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--atlas); background: rgba(249,168,37,0.1); border: 1px solid rgba(249,168,37,0.25); padding: 1px 5px; border-radius: 3px; display: inline-block; margin-left: 4px; vertical-align: middle; white-space: nowrap; }
+  .select-all-btn { font-family: 'DM Mono', monospace; font-size: 9px; background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 3px 7px; border-radius: 3px; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; transition: all 0.15s; }
+  .select-all-btn:hover { border-color: var(--muted); color: var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Anatomia II <span>/ Roteiros Práticos</span></h1>
+  <div class="global-progress">
+    <span id="global-count">0 / 0</span>
+    <div class="global-bar"><div class="global-bar-fill" id="global-fill" style="width:0%"></div></div>
+    <button id="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</header>
+<div class="app-body">
+  <nav id="sidebar"></nav>
+  <main id="main-content"></main>
+</div>
+<script>
+const ROTEIROS = [
+  {
+    id:'coracao', label:'Coração', sub:'Vista externa e interna', color:'var(--c1)',
+    obs:'Identificar estruturas visualizadas nas peças. Associar conteúdos teóricos e práticos.',
+    sections:[
+      {title:'1 – Vista Externa / Faces', items:['Esternocostal','Pulmonar direita','Pulmonar esquerda','Diafragmática','Ápice','Base']},
+      {title:'1B – Paredes Externas das Câmaras', items:['Átrio direito – aurícula direita','Átrio esquerdo – aurícula esquerda','Ventrículo direito','Ventrículo esquerdo']},
+      {title:'1C – Vasos', items:[
+        'Veia cava superior e veia cava inferior (formação)',
+        'Tronco arterial pulmonar – a. pulmonar direita e esquerda',
+        'Veias pulmonares (4)',
+        'Artéria aorta – parte ascendente, arco e ramos, descendente',
+        'A. coronária direita: ramo marginal direito + ramo interventricular posterior',
+        'A. coronária esquerda: ramo interventricular anterior e ramo diagonal',
+        'A. coronária esquerda: ramo circunflexo e ramo marginal esquerdo',
+        'Veia interventricular anterior → veia cárdica magna → seio coronário',
+        'Veia marginal direita + veia cardíaca parva + veia interventricular posterior → seio coronário',
+        'Ligamento arterial ★'
+      ]},
+      {title:'2A – Átrio Direito (Vista Interna)', items:['Septo interatrial','Fossa oval','Óstio do seio coronário','Óstio atrioventricular direito']},
+      {title:'2B – Átrio Esquerdo', items:['Septo interatrial','Fossa oval','Óstio atrioventricular esquerdo']},
+      {title:'2C – Ventrículo Direito', items:['Músculos papilares','Cordas tendíneas','Valva atrioventricular tricúspide','Septo interventricular','Trabéculas cárneas','Cone arterioso (infundíbulo)','Valva semilunar pulmonar']},
+      {title:'2D – Ventrículo Esquerdo', items:['Músculos papilares','Cordas tendíneas','Valva atrioventricular mitral','Septo interventricular','Trabéculas cárneas','Vestíbulo da aorta','Valva semilunar aórtica']},
+      {title:'2E – Camadas da Parede', items:['Endocárdio','Miocárdio','Epicárdio (pericárdio seroso visceral)']}
+    ]
+  },
+  {
+    id:'torax', label:'Tórax', sub:'Esqueleto e diafragma', color:'var(--c2)',
+    obs:'Identificar estruturas visualizadas no tórax. Associar conteúdos teóricos e práticos.',
+    sections:[
+      {title:'1 – Esqueleto', items:['Esterno','Costelas e cartilagens costais','Coluna vertebral','Abertura superior do tórax','Abertura inferior do tórax','Espaços intercostais','Espaços intercondrais']},
+      {title:'2 – Torso (Vista Posterior)', items:['Gânglio espinal','Nervo intercostal','Tronco simpático (gânglios)']},
+      {title:'3 – Diafragma ★ (verificar no atlas)', items:['Centro tendíneo','Pilar diafragmático direito','Pilar diafragmático esquerdo','Forame da veia cava inferior','Hiato esofágico','Hiato aórtico']}
+    ]
+  },
+  {
+    id:'pulmoes', label:'Pulmões', sub:'Pulmões e traqueia', color:'var(--c3)',
+    obs:'Identificar estruturas visualizadas no tórax e pulmões. Incluir pleura e recessos.',
+    sections:[
+      {title:'1 – Pulmão Direito', items:['Ápice','Face costal','Face mediastinal','Base com face diafragmática','Fissura oblíqua','Fissura horizontal','Lobo superior','Lobo médio','Lobo inferior','Traqueia – bifurcação da traqueia','Brônquio principal direito (veia ázigo acima)','Hilo pulmonar direito','Brônquios lobares superior, médio, inferior','Artéria pulmonar (direita)','Veias pulmonares (direitas)']},
+      {title:'2 – Pulmão Esquerdo', items:['Ápice','Face costal','Face mediastinal','Base com face diafragmática','Fissura oblíqua','Lobo superior','Lobo inferior','Brônquio principal esquerdo','Hilo pulmonar esquerdo','Brônquios lobares superior e inferior','Artéria pulmonar (esquerda)','Veias pulmonares (esquerdas)']},
+      {title:'3 – Traqueia', items:['Anéis traqueais','Anéis membranáceos','Bifurcação (Carina)','Membrana traqueal','Brônquio principal direito','Brônquio principal esquerdo']},
+      {title:'4 – Pleura (no torso)', items:['Pleura costal','Pleura diafragmática','Recesso costodiafragmático']}
+    ]
+  },
+  {
+    id:'olho_orelha', label:'Olho & Orelha', sub:'Bulbo do olho e orelhas', color:'var(--c4)',
+    obs:'Estruturas visualizadas nas peças sintéticas. Utilizar livros texto e atlas.',
+    sections:[
+      {title:'1 – Órbita (Crânio)', items:['Paredes: teto, assoalho, medial, lateral e ápice','Fossa da glândula lacrimal','Fossa do saco lacrimal','Fissura orbital superior','Canal do nervo óptico']},
+      {title:'2A – Túnica Fibrosa (Camada Externa)', items:['Córnea','Esclera','Nervo óptico emergindo do bulbo do olho ★','Saco lacrimal na fossa do saco lacrimal (parede medial da órbita) ★']},
+      {title:'2B – Túnica Vascular (Úvea)', items:['Coroide','Corpo ciliar com processos ciliares e lente','Íris (pupila – m. esfíncter e dilatador da pupila)']},
+      {title:'2C – Túnica Interna', items:['Retina','Disco do nervo óptico','Mácula lútea','Ramos da veia e artéria central da retina']},
+      {title:'2D – Câmaras do Bulbo', items:['Câmara anterior','Câmara posterior','Câmara vítrea (corpo vítreo)']},
+      {title:'2E – Músculos Extrínsecos', items:['Reto superior','Reto inferior','Reto lateral','Reto medial','Oblíquo superior','Oblíquo inferior','M. levantador da pálpebra superior ★ (ver no atlas)']},
+      {title:'3 – Orelha Externa', items:['Pavilhão auricular (lóbulo e trago)','Meato acústico externo – esqueleto cartilaginoso e ósseo','Membrana timpânica']},
+      {title:'4 – Orelha Média', items:['Recesso epitimpânico','Ossículos: martelo, bigorna, estribo','Músculo estapédio ★ (livro texto/atlas)','Tuba auditiva','Músculo tensor do tímpano']},
+      {title:'5 – Orelha Interna – Labirinto Ósseo', items:['Cóclea – janela da cóclea','Rampa vestibular / rampa do tímpano ★','Vestíbulo – janela do vestíbulo','Canais semicirculares – ampola óssea','Nervo vestibular','Nervo coclear']},
+      {title:'6 – Labirinto Membranáceo ★ (atlas)', items:['Ducto coclear – órgão espiral (de Corti) ★','Sáculo e utrículo – mácula sacular e utricular ★','Ductos semicirculares – ampolas – crista ampular ★']}
+    ]
+  },
+  {
+    id:'nariz_boca', label:'Nariz & Boca', sub:'Cavidade nasal e oral', color:'var(--c5)',
+    obs:'Estruturas visualizadas nas peças de nariz e boca. Utilizar livro texto e atlas.',
+    sections:[
+      {title:'1 – Nariz Externo (Modelo)', items:['Ápice','Dorso','Raiz','Asa do nariz','Narina']},
+      {title:'2 – Nariz Interno (Corte Sagital)', items:['Vestíbulo nasal','Conchas nasais superior, médio e inferior','Meato nasal superior','Meato nasal médio','Meato nasal inferior','Recesso esfenoetmoidal','Seio paranasal frontal','Seio paranasal esfenoidal']},
+      {title:'3 – Crânio', items:['Coanos','Abertura piriforme – ossos nasais – maxilar']},
+      {title:'4 – Nariz Interno (Corte Coronal)', items:['Septo nasal','Concha nasal média e inferior','Meato nasal médio e inferior','Seios paranasais etmoidal e maxilar']},
+      {title:'5 – Detalhe dos Meatos ★ (atlas)', items:['Meato inferior: óstio do ducto lacrimonasal ★','Meato médio: hiato semilunar – óstio do seio maxilar ★','Meato médio: bolha etmoidal – células etmoidais médias ★','Meato médio: infundíbulo etmoidal – ducto frontonasal e células anteriores ★','Meato superior: células etmoidais posteriores','Recesso esfenoetmoidal: óstio seio esfenoidal']},
+      {title:'6 – Boca: Crânio', items:['Dentes incisivos','Dentes caninos','Dentes pré-molares','Dentes molares','Ossos do palato duro']},
+      {title:'7 – Boca: Hemicabeça Sagital', items:['Lábio superior','Lábio inferior','Rima labial','Vestíbulo oral','Arcada dentária – gengiva externa e interna','Palato duro','Palato mole','Língua – ápice, corpo, forame cego, raiz','M. longitudinal superior (intrínseco)','M. genioglosso (extrínseco)','Tonsila palatina','Tonsila lingual']},
+      {title:'8 – Boca: Hemicabeça Coronal', items:['Palato duro (teto)','Dentes: coroa, colo, raiz','Vestíbulo oral','Gengiva externa e interna','M. longitudinal superior (intrínseco)','M. genioglosso (extrínseco)','Glândula sublingual']},
+      {title:'9 – Boca: Vista Lateral', items:['Lábio superior','Lábio inferior','Sulcos nasolabial e mentolabial','Glândula parótida – ducto parotídeo','Glândula submandibular','Glândula sublingual','M. estiloglosso (extrínseco)']},
+      {title:'10 – Cabeça Muscular (Vista Lateral)', items:['M. masseter (mastigação)','M. temporal (mastigação)','Glândula parótida – ducto parotídeo','Glândula submandibular','M. estiloglosso (extrínseco)']},
+      {title:'11 – Modelo de Língua', items:['Ápice','Corpo','Raiz','Papilas linguais','Tonsilas linguais','Nervo glossofaríngeo','Glândula sublingual (fibras do n. corda do tímpano)','M. genioglosso','M. longitudinal superior','M. estiloglosso (seccionado)']}
+    ]
+  },
+  {
+    id:'faringe_laringe', label:'Faringe & Laringe', sub:'Tireoide, traqueia e brônquios', color:'var(--c6)',
+    obs:'Estruturas de faringe, laringe, glândulas tireoide e paratireoides, traqueia e brônquios.',
+    sections:[
+      {title:'1A – Nasofaringe (Corte Sagital)', items:['Toro tubal','Óstio faríngeo da tuba auditiva','Tonsila faríngea']},
+      {title:'1B – Orofaringe', items:['Arco palatoglosso ★ (atlas/livro texto)','Arco palatofaríngeo ★ (atlas/livro texto)','Tonsila palatina na fossa tonsilar']},
+      {title:'1C – Laringofaringe', items:['Comunicação com adito da laringe','Recesso piriforme']},
+      {title:'1D – Laringe (no corte sagital)', items:['Epiglote','Vestíbulo da laringe','Prega vestibular','Ventrículo da laringe','Prega vocal','Cavidade infra glótica','Ligamento cricotiroideo']},
+      {title:'2A – Esqueleto da Laringe', items:['Osso hioide','Cartilagem tireóidea','Cartilagem cricóidea','Cartilagem epiglótica','Cartilagem aritenóidea','Membrana tireohioidea','Membrana cricotraqueal','Ligamento cricotiroideo']},
+      {title:'2B – Laringe Isolada (Visão Externa)', items:['Adito da laringe','Epiglote','Membrana tireohioidea','Cartilagem tireóidea','Cartilagem cricóidea','Ligamento cricotireoideo','M. cricotiroideo ★','M. cricoaritenóideo posterior ★','M. cricoaritenóideo lateral ★','N. laríngeo superior (ramo interno e externo) ★ (atlas)','N. laríngeo recorrente – n. laríngeo inferior']},
+      {title:'2C – Laringe Isolada (Visão Interna)', items:['Vestíbulo da laringe','Prega vestibular','Ventrículo da laringe','Prega vocal','Cavidade infra glótica']},
+      {title:'3 – Glândula Tireoide', items:['Lobo direito','Lobo esquerdo','Istmo','Glândulas paratireoides']},
+      {title:'4 – Traqueia e Brônquios', items:['Anéis traqueais','Anéis membranáceos','Bifurcação (Carina)','Membrana traqueal','Brônquio principal direito','Brônquio principal esquerdo']}
+    ]
+  }
+];
+
+const state = {};
+ROTEIROS.forEach(r => { state[r.id] = {}; });
+
+function itemKey(rid, si, ii) { return `${rid}_${si}_${ii}`; }
+
+function toggleItem(rid, si, ii) {
+  const k = itemKey(rid, si, ii);
+  state[rid][k] = !state[rid][k];
+  renderItem(rid, si, ii);
+  updateProgress(rid);
+  updateGlobal();
+}
+
+function renderItem(rid, si, ii) {
+  const el = document.getElementById(`item-${itemKey(rid,si,ii)}`);
+  if (!el) return;
+  if (state[rid][itemKey(rid,si,ii)]) el.classList.add('checked');
+  else el.classList.remove('checked');
+}
+
+function countRoteiro(rid) {
+  const r = ROTEIROS.find(x => x.id === rid);
+  let total = 0, done = 0;
+  r.sections.forEach((sec, si) => sec.items.forEach((_, ii) => {
+    total++;
+    if (state[rid][itemKey(rid,si,ii)]) done++;
+  }));
+  return {total, done};
+}
+
+function updateProgress(rid) {
+  const {total, done} = countRoteiro(rid);
+  const pct = total ? Math.round(done/total*100) : 0;
+  const c = document.getElementById(`count-${rid}`);
+  const f = document.getElementById(`fill-${rid}`);
+  if (c) c.innerHTML = `${done} <span>/ ${total}</span>`;
+  if (f) f.style.width = pct + '%';
+  const nf = document.getElementById(`nav-fill-${rid}`);
+  const np = document.getElementById(`nav-pct-${rid}`);
+  if (nf) nf.style.width = pct + '%';
+  if (np) np.textContent = pct + '%';
+}
+
+function updateGlobal() {
+  let total = 0, done = 0;
+  ROTEIROS.forEach(r => { const c = countRoteiro(r.id); total += c.total; done += c.done; });
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('global-count').textContent = `${done} / ${total}`;
+  document.getElementById('global-fill').style.width = pct + '%';
+}
+
+function toggleSection(rid, si) {
+  const r = ROTEIROS.find(x => x.id === rid);
+  const allChecked = r.sections[si].items.every((_,ii) => state[rid][itemKey(rid,si,ii)]);
+  r.sections[si].items.forEach((_,ii) => {
+    state[rid][itemKey(rid,si,ii)] = !allChecked;
+    renderItem(rid, si, ii);
+  });
+  updateProgress(rid);
+  updateGlobal();
+}
+
+function resetAll() {
+  ROTEIROS.forEach(r => {
+    state[r.id] = {};
+    r.sections.forEach((sec,si) => sec.items.forEach((_,ii) => renderItem(r.id,si,ii)));
+    updateProgress(r.id);
+  });
+  updateGlobal();
+}
+
+function showPanel(rid) {
+  document.querySelectorAll('.roteiro-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`panel-${rid}`).classList.add('active');
+  document.getElementById(`nav-${rid}`).classList.add('active');
+}
+
+// Build sidebar
+const sidebar = document.getElementById('sidebar');
+ROTEIROS.forEach(r => {
+  const div = document.createElement('div');
+  div.className = 'nav-item';
+  div.id = `nav-${r.id}`;
+  div.onclick = () => showPanel(r.id);
+  div.innerHTML = `
+    <div class="nav-label" style="color:${r.color}">${r.label}</div>
+    <div class="nav-sub">${r.sub}</div>
+    <div class="nav-mini-bar"><div class="nav-mini-bar-fill" id="nav-fill-${r.id}" style="width:0%;background:${r.color}"></div></div>
+    <div class="nav-pct" id="nav-pct-${r.id}">0%</div>
+  `;
+  sidebar.appendChild(div);
+});
+
+// Build panels
+const mainContent = document.getElementById('main-content');
+ROTEIROS.forEach(r => {
+  const panel = document.createElement('div');
+  panel.className = 'roteiro-panel';
+  panel.id = `panel-${r.id}`;
+  let html = `
+    <div class="roteiro-header">
+      <div>
+        <div class="roteiro-title" style="color:${r.color}">${r.label}</div>
+        <div class="roteiro-obs">${r.obs}</div>
+      </div>
+      <div class="roteiro-stats">
+        <div class="roteiro-count" style="color:${r.color}" id="count-${r.id}">0 <span>/ 0</span></div>
+        <div class="roteiro-progress-bar"><div class="roteiro-progress-fill" id="fill-${r.id}" style="width:0%;background:${r.color}"></div></div>
+      </div>
+    </div>
+  `;
+  r.sections.forEach((sec, si) => {
+    html += `<div class="section"><div class="section-title">${sec.title}<button class="select-all-btn" onclick="event.stopPropagation();toggleSection('${r.id}',${si})">marcar todos</button><span class="sec-badge">${sec.items.length}</span></div>`;
+    sec.items.forEach((item, ii) => {
+      const key = itemKey(r.id, si, ii);
+      const isAtlas = item.includes('★');
+      const clean = item.replace('★','').trim();
+      html += `
+        <div class="item" id="item-${key}" onclick="toggleItem('${r.id}',${si},${ii})">
+          <div class="checkbox"><svg viewBox="0 0 10 10" fill="none" stroke="${r.color}" stroke-width="1.8" stroke-linecap="round"><polyline points="1.5,5 4,8 8.5,2"/></svg></div>
+          <div class="item-text">${clean}${isAtlas ? '<span class="atlas-tag">ATLAS</span>' : ''}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  panel.innerHTML = html;
+  mainContent.appendChild(panel);
+});
+
+ROTEIROS.forEach(r => updateProgress(r.id));
+updateGlobal();
+showPanel('coracao');
+document.getElementById('nav-coracao').classList.add('active');
+</script>
+</body>
+</html>
